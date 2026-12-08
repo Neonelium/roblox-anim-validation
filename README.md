@@ -1,6 +1,6 @@
 # Roblox Emote & Animation Pack Validation
 
-**Last updated:** 8 December 2026
+**Last updated:** 9 December 2026
 **Source:** Roblox's UGCValidation 1.22.9 code in Studio 0.749.0.7491426, plus Studio's live flag values.
 
 > ⚠ These numbers come from Studio's local copy of the validation code and flags. They matched
@@ -19,7 +19,9 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
 | Height | no part lower than 3.1 studs below the HRP |
 | Translation (packs; emotes with bones) | 2.5 studs per part, LowerTorso 3.3 |
 | Bones (fingers etc.) | rotation only, max 2.5 studs; Trusted Creators only |
+| Joint rotation (packs) | under 180° from rest; ~179.99° and up fails, stay ≤ 179.9° |
 | Keys | ≥ 0.0121 s apart, max 824 per curve |
+| Roxie (server) | UpperTorso above the floor at 0 s; translation read ~1.42× larger |
 
 ## How it measures
 - Plays the animation on the default blocky R15 rig, samples 70 times per second (+ the last frame)
@@ -36,6 +38,9 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
   each part's Position keys stay within 2.5 studs of its value at 0 s (LowerTorso 3.3).
   Only key times are checked, not in-between frames.
 - **Bones** (fingers, spine, toes, HeadBase): rotation only, max 2.5 studs translation
+- **Joint rotation** (packs only): each joint's Rotation must stay under 180° from its rest pose.
+  A flip of exactly 180° fails: float rounding makes it read 180.0000050°, shown as
+  "rotation angle of 180.00 degrees". Anything from ~179.99° fails, so keep it ≤ 179.9°.
 
 ## Keys & data
 - No negative key times
@@ -52,11 +57,23 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
 - Exactly 1 AnimationRigData, valid R15 (valid R15+ if bones are used)
 - MarkerCurve and AnimationRigData can't have children
 - Folders follow the R15 chain (HRP > LowerTorso > UpperTorso > ...), no duplicates
-- At least one body part with both a Position and a Rotation track, with keys
+- At least one body-part folder has both a Position (Vector3Curve) and a Rotation
+  (EulerRotationCurve) curve; they can be empty
+- At least one curve, Position or Rotation, has keys
 - Only allowed classes: Folder, Vector3Curve, EulerRotationCurve, FloatCurve, MarkerCurve, AnimationRigData
 - No scripts, no tags (except one numeric timestamp tag, ≤ 30 digits), no attributes
 - Bones only for trusted creators; each bone needs its parent bone
   (Chest needs Spine, finger 2 needs finger 1, etc.)
+
+## Roxie checks (server only)
+Not in Studio's validation code. Seen in server upload errors (animation pack upload, 8 Dec 2026).
+Studio does ship the Roxie test rigs (`content/avatar/ugcValidation/CurveAnimTemplateRig*.rbxm`),
+but no client code uses them.
+- The server also plays the animation on the Roxie avatar
+- **Floor:** "UpperTorso is N studs below the floor at 0.00 s on Roxie" checks frame 0 only.
+  For a looping clip, starting the loop at a point where the body is higher fixes it.
+- **Translation:** the reported distance is the Position key offset × ~1.42 (Roxie scale), against
+  the same 2.5 max. Keep Position key offsets ≤ ~1.6 studs to pass both checks.
 
 ## Animation pack only
 - Model with 7 animations, each an R15Anim folder with these StringValues:
@@ -101,12 +118,14 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
 
 ## Not enforced right now
 - Rotation speed limit (1750°/s)
-- Joint rotation limit (180°, can't fail)
 - "Only LowerTorso may change position" check (limit set to 170 studs, can't fail in practice)
 
 ## Changelog
 
 ### 9 December 2026
+- Fixed: setup needs both a Position and a Rotation curve on one body part, but keys on only one of them
+- Fixed: the 180° joint rotation limit does fail for exact flips (packs only); moved to Motion limits
+- Added: Roxie checks (server only)
 - Removed the Studio-vs-server warning: results with local validation switched on match exactly
 
 ### 8 December 2026 (Studio 0.749, UGCValidation 1.22.9)
