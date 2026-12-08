@@ -1,0 +1,108 @@
+# Roblox Emote & Animation Pack Validation
+
+**Last updated:** 8 December 2026
+**Source:** Roblox's UGCValidation 1.22.9 code in Studio 0.749.0.7491426, plus Studio's live flag values.
+
+> ⚠ Studio's local check is switched off (`DebugDisableLocalUGCValidation = true`), so the upload dialog
+> validates on Roblox's servers, which can use different numbers. All values below are Studio's live
+> values. The speed limit matches the server value confirmed earlier (51 studs/s).
+
+Applies to **emotes** and **animation packs** unless a section says otherwise.
+
+## How it measures
+- Plays the animation on the default blocky R15 rig, samples 70 times per second (+ the last frame)
+- Positions = part centres, measured from the HumanoidRootPart (HRP)
+- Every clip is checked, including the second idle animation
+
+## Motion limits (emotes + packs)
+- **Length:** more than 0 s, max 10 s
+- **Speed:** max 51 studs/s per part
+  (speed, distance and height sample the 15 R15 parts only; bones such as fingers aren't sampled)
+- **Distance:** every part centre within 7.4 studs of the HRP
+- **Height:** no part centre lower than 3.1 studs below the HRP (~0.1 stud under the floor)
+- **Translation** (packs always; emotes only if they contain bones):
+  each part's Position keys stay within 2.5 studs of its value at 0 s (LowerTorso 3.3).
+  Only key times are checked, not in-between frames.
+- **Bones** (fingers, spine, toes, HeadBase): rotation only, max 2.5 studs translation
+
+## Keys & data
+- No negative key times
+- Keys on one curve at least 0.0121 s apart (~82 keys/s max)
+- Max 824 keys per curve
+- No NaN / infinite values
+- Max 1 MarkerCurve, max 1 marker in it, marker text ≤ 64 characters
+- Max 600 instances inside the CurveAnimation
+- Max 50 FaceControls (FloatCurves only)
+
+## CurveAnimation setup (emotes + packs)
+- Must be a CurveAnimation, not a KeyframeSequence
+- Exactly 1 body-part folder (or HumanoidRootPart) at the top
+- Exactly 1 AnimationRigData, valid R15 (valid R15+ if bones are used)
+- MarkerCurve and AnimationRigData can't have children
+- Folders follow the R15 chain (HRP > LowerTorso > UpperTorso > ...), no duplicates
+- At least one body part with both a Position and a Rotation track, with keys
+- Only allowed classes: Folder, Vector3Curve, EulerRotationCurve, FloatCurve, MarkerCurve, AnimationRigData
+- No scripts, no tags (except one numeric timestamp tag, ≤ 30 digits), no attributes
+- Bones only for trusted creators; each bone needs its parent bone
+  (Chest needs Spine, finger 2 needs finger 1, etc.)
+
+## Animation pack only
+- Model with 7 animations, each an R15Anim folder with these StringValues:
+  climb · fall · idle · jump · run · walk · swim + swimidle (together)
+- 1 Animation per StringValue (idle can have 2, each with an optional Weight > 0)
+- No other children in the Model
+- No duplicate animation IDs in the pack
+- Loop = ON for every animation except Jump
+- All animation IDs yours (or your group's) and moderation-approved
+- No version pins on animation IDs (remove `&version=N`)
+
+## Emote only
+- Upload a single Animation instance
+- Allowed children: Thumbnail NumberValues only
+  (CharacterRotation, HorizontalOffset, Keyframe, VerticalOffset, Zoom, Time, FieldOfView)
+- Loop not required
+- Body parts may move freely (unless bones are used), but the motion limits still apply
+- Hidden emote attributes (`RBXisUGCEmote`, `RBXmaxPartTranslation`) are set on publish and
+  re-checked against the animation; if you get an attribute error, republish
+
+## Finger support (emotes + packs)
+- **Status:** built in but gated. Only Trusted Creator accounts pass server upload;
+  in-experience uploads always reject bones. The error text still says "not yet supported".
+- **Finger bones:** 5 per hand × 3 segments, as Folders under LeftHand / RightHand:
+  `LeftHandIndex1 > LeftHandIndex2 > LeftHandIndex3` (same for Middle, Ring, Pinky, Thumb;
+  the right side mirrors with `RightHand...`)
+- Each segment needs its parent segment in the animation (Index2 needs Index1, etc.)
+- Rotation only: max 2.5 studs translation per bone (from its value at 0 s)
+- Using any bone also turns on the body-part translation limit for emotes (2.5 / LowerTorso 3.3)
+- AnimationRigData must pass the R15+ check (instead of the plain R15 check)
+- Fingers are not sampled by the speed, distance or height checks (R15 parts only)
+- **Playback:** the default blocky R15 rig has no bones, so finger keys don't show on it;
+  with retargeting off, R15+ bones are flattened into the hand
+- **Body side** (groundwork, not required yet): R15+ bodies with a HumanoidRigDescription
+  (+ DigitsRigDescription for fingers) are allowed; not yet enforced
+- **Engine flags already on:** finger/toe tracks in swim animations, finger/toe animation LOD,
+  adaptive-animation hand rig
+
+## General
+- Select exactly 1 instance; everything Archivable
+- Asset size ≤ 32 KB
+
+## Not enforced right now
+- Rotation speed limit (1750°/s)
+- Joint rotation limit (180°, can't fail)
+- "Only LowerTorso may change position" check (limit set to 170 studs, can't fail in practice)
+
+## Changelog
+
+### 8 December 2026 (Studio 0.749, UGCValidation 1.22.9)
+- Distance 5 → 7.4 studs
+- Translation 1.5 → 2.5 studs (LowerTorso 2.0 → 3.3); bones 1.5 → 2.5
+- Studio speed check 30 → 51 studs/s (now same as server)
+- All clips checked (second idle animation included)
+- Corrected: finger bones are not part of the speed check
+- Added: finger support section
+- Added to this sheet (may not be new in Roblox): no version-pinned animation IDs,
+  no extra children in the pack Model, R15+ rig data for bones, 30-digit timestamp tag
+
+### November 2026
+- First version
