@@ -20,8 +20,6 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
 | Translation (packs; emotes with bones) | 2.5 studs per part, LowerTorso 3.3 |
 | Bones (fingers etc.) | rotation only, max 2.5 studs; Trusted Creators only |
 | Keys | ≥ 0.0121 s apart, max 824 per curve |
-| Loop | ON for every pack animation except Jump |
-| Asset size | ≤ 32 KB |
 
 ## How it measures
 - Plays the animation on the default blocky R15 rig, samples 70 times per second (+ the last frame)
