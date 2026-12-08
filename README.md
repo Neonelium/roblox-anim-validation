@@ -9,6 +9,8 @@
 
 Applies to **emotes** and **animation packs** unless a section says otherwise.
 
+Plain-text copy for pasting into Discord: [roblox-anim-validation.md](roblox-anim-validation.md)
+
 ## At a glance
 
 | Limit | Value |
@@ -126,6 +128,7 @@ but no client code uses them.
 - Fixed: setup needs both a Position and a Rotation curve on one body part, but keys on only one of them
 - Fixed: the 180° joint rotation limit does fail for exact flips (packs only); moved to Motion limits
 - Added: Roxie checks (server only)
+- Added: plain-text copy of the sheet (`roblox-anim-validation.md`)
 - Removed the Studio-vs-server warning: results with local validation switched on match exactly
 
 ### 8 December 2026 (Studio 0.749, UGCValidation 1.22.9)
