@@ -9,6 +9,20 @@
 
 Applies to **emotes** and **animation packs** unless a section says otherwise.
 
+## At a glance
+
+| Limit | Value |
+|---|---|
+| Length | more than 0 s, max 10 s |
+| Speed | max 51 studs/s per part |
+| Distance from HRP | max 7.4 studs |
+| Height | no part lower than 3.1 studs below the HRP |
+| Translation (packs; emotes with bones) | 2.5 studs per part, LowerTorso 3.3 |
+| Bones (fingers etc.) | rotation only, max 2.5 studs; Trusted Creators only |
+| Keys | ≥ 0.0121 s apart, max 824 per curve |
+| Loop | ON for every pack animation except Jump |
+| Asset size | ≤ 32 KB |
+
 ## How it measures
 - Plays the animation on the default blocky R15 rig, samples 70 times per second (+ the last frame)
 - Positions = part centres, measured from the HumanoidRootPart (HRP)
