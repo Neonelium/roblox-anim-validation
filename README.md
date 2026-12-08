@@ -3,6 +3,10 @@
 **Last updated:** 8 December 2026
 **Source:** Roblox's UGCValidation 1.22.9 code in Studio 0.749.0.7491426, plus Studio's live flag values.
 
+> ⚠ These numbers come from Studio's local copy of the validation code and flags. They matched
+> Roblox's upload servers when checked on 9 Dec 2026, but Roblox can change flag values at any time
+> without a Studio update, so check the "Last updated" date before relying on them.
+
 Applies to **emotes** and **animation packs** unless a section says otherwise.
 
 ## How it measures
