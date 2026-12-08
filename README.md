@@ -3,10 +3,6 @@
 **Last updated:** 8 December 2026
 **Source:** Roblox's UGCValidation 1.22.9 code in Studio 0.749.0.7491426, plus Studio's live flag values.
 
-> ⚠ Studio's local check is switched off (`DebugDisableLocalUGCValidation = true`), so the upload dialog
-> validates on Roblox's servers, which can use different numbers. All values below are Studio's live
-> values. The speed limit matches the server value confirmed earlier (51 studs/s).
-
 Applies to **emotes** and **animation packs** unless a section says otherwise.
 
 ## How it measures
@@ -93,6 +89,9 @@ Applies to **emotes** and **animation packs** unless a section says otherwise.
 - "Only LowerTorso may change position" check (limit set to 170 studs, can't fail in practice)
 
 ## Changelog
+
+### 9 December 2026
+- Removed the Studio-vs-server warning: results with local validation switched on match exactly
 
 ### 8 December 2026 (Studio 0.749, UGCValidation 1.22.9)
 - Distance 5 → 7.4 studs
